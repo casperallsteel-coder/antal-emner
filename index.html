@@ -7,7 +7,7 @@
 :root{font-family:Arial,sans-serif;color:#17324d;background:#f1f5f9}*{box-sizing:border-box}main{max-width:580px;margin:40px auto;background:white;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #17324d20}h1{background:#17324d;color:white;margin:0;padding:24px;font-size:24px}.body{padding:24px}label{display:block;font-weight:600;margin:16px 0 6px}input{width:100%;padding:13px;border:1px solid #a4b7c8;background:#e4f2ff;border-radius:7px;font-size:18px}input:focus{outline:3px solid #68b6d0}.result{margin-top:24px;background:#d6f3df;padding:20px;border-radius:9px}.result strong{font-size:34px;color:#14532d;display:block;margin-top:8px}.muted{font-size:13px;color:#526577}.error{color:#b42318;min-height:20px;margin-top:12px}button{border:0;background:#287c88;color:white;padding:10px 18px;border-radius:7px;cursor:pointer;margin-top:16px}@media(max-width:600px){main{margin:12px}.body{padding:18px}h1{font-size:20px}}
 </style>
 </head><body><main><h1>BEREGNING AF ANTAL EMNER</h1><div class="body">
-<p>Indtast de fire vægte i kg. Du kan bruge tal eller regnestykker med +, -, * og /. Antallet beregnes automatisk.</p>
+<p>Indtast de fire vægte i kg. Du kan bruge tal eller regnestykker med +, -, * og /. Tryk Enter for at indsætte resultatet i feltet.</p>
 <label for="palle">Pallens vægt (kg)</label><input id="palle" type="text" inputmode="decimal" placeholder="f.eks. 20,5 eller 20 + 0,5">
 <label for="ramme">Pallerammens vægt (kg)</label><input id="ramme" type="text" inputmode="decimal" placeholder="f.eks. 8 eller 4 * 2">
 <label for="ti">10 emners vægt (kg)</label><input id="ti" type="text" inputmode="decimal" placeholder="f.eks. 2,5 eller 2 + 0,5">
@@ -15,7 +15,7 @@
 <div class="error" id="error" role="status"></div><div class="result"><span>Vægt pr. emne: <b id="enkelt">–</b></span><br><span>Beregnet antal emner</span><strong id="antal" aria-live="polite">–</strong></div>
 <button type="button" id="reset">Nulstil</button><p class="muted">Resultatet afrundes til nærmeste hele emne. Alle vægte skal være i kg.</p></div></main>
 <script>
-const ids=['palle','ramme','ti','total'];const fields=ids.map(id=>document.getElementById(id));const fmt=new Intl.NumberFormat('da-DK',{maximumFractionDigits:3});const weightFmt=new Intl.NumberFormat('da-DK',{minimumFractionDigits:1,maximumFractionDigits:3});
+const ids=['palle','ramme','ti','total'];const fields=ids.map(id=>document.getElementById(id));const fmt=new Intl.NumberFormat('da-DK',{maximumFractionDigits:3});const weightFmt=new Intl.NumberFormat('da-DK',{minimumFractionDigits:1,maximumFractionDigits:3});const inputFmt=new Intl.NumberFormat('da-DK',{useGrouping:false,maximumFractionDigits:15});
 function parse(s){
  s=s.trim().replace(/\s/g,'').replace(/,/g,'.');
  if(!s)return null;
@@ -54,5 +54,5 @@ function parse(s){
  return i===s.length?result:NaN;
 }
 function calc(){const v=fields.map(x=>parse(x.value));const err=document.getElementById('error');const one=document.getElementById('enkelt');const count=document.getElementById('antal');one.textContent='–';count.textContent='–';err.textContent='';if(v.some(x=>x===null))return;if(v.some(x=>!Number.isFinite(x)||x<0)){err.textContent='Indtast gyldige, ikke-negative vægte.';return}const [p,r,t,sum]=v;if(t<=0){err.textContent='Vægten af 10 emner skal være større end 0.';return}if(sum<p+r){err.textContent='Samlet vægt må ikke være mindre end palle og ramme tilsammen.';return}const n=(sum-p-r)/(t/10);if(!Number.isFinite(n)||n>Number.MAX_SAFE_INTEGER){err.textContent='Vægtene giver et for stort resultat.';return}one.textContent=weightFmt.format(t/10)+' kg';count.textContent=fmt.format(Math.round(n))+' stk.'}
-fields.forEach(f=>f.addEventListener('input',calc));document.getElementById('reset').addEventListener('click',()=>{fields.forEach(f=>f.value='');calc();fields[0].focus()});
+fields.forEach(f=>{f.addEventListener('input',calc);f.addEventListener('keydown',event=>{if(event.key!=='Enter')return;event.preventDefault();const value=parse(f.value);if(value===null||!Number.isFinite(value)){calc();return}f.value=inputFmt.format(value);calc()})});document.getElementById('reset').addEventListener('click',()=>{fields.forEach(f=>f.value='');calc();fields[0].focus()});
 </script></body></html>
